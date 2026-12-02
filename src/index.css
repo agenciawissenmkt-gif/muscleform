@@ -276,18 +276,14 @@
     opacity: 0;
     transform: translateY(6px);
   }
-  15%,
-  85% {
+  100% {
     opacity: 1;
     transform: none;
   }
-  100% {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
 }
+/* Cada mensagem da espera entra e fica (a próxima substitui) */
 .fade-swap {
-  animation: fade-swap 3.2s ease-in-out both;
+  animation: fade-swap 0.6s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

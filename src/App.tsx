@@ -6,6 +6,7 @@ import { Button } from './components/ui';
 import { api, ApiError, type Account, type AppConfig, type Me, type User } from './lib/api';
 import { takeGoogleResult } from './lib/googleLogin';
 import type { Photo } from './lib/image';
+import { startPhotoUpload, stillFresh, waitUpTo, type SentPhoto } from './lib/preupload';
 import Camera from './screens/Camera';
 import Choose, { type Selection } from './screens/Choose';
 import Generating from './screens/Generating';
@@ -34,6 +35,8 @@ export default function App() {
   const [result, setResult] = useState<Generated | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Foto já enviada (ou sendo enviada) para a IA enquanto a cliente escolhe o corte
+  const sentPhoto = useRef<{ dataUrl: string; upload: Promise<SentPhoto | null> } | null>(null);
   const photoRef = useRef<Photo | null>(null);
   photoRef.current = photo;
   const resultRef = useRef<Generated | null>(null);
@@ -99,6 +102,7 @@ export default function App() {
 
   function acceptPhoto(p: Photo, fromCamera: boolean) {
     setPhoto(p);
+    sentPhoto.current = config?.preupload ? { dataUrl: p.dataUrl, upload: startPhotoUpload(p.dataUrl) } : null;
     setResult(null);
     setError(null);
     go('choose', { replace: fromCamera });
@@ -113,15 +117,30 @@ export default function App() {
     abortRef.current = controller;
     go('generating');
     try {
-      const { image } = await api.generate(
-        {
-          image: photo.dataUrl,
-          aspectRatio: photo.aspectRatio,
-          cutId: mode !== 'color' ? cut?.id : undefined,
-          colorId: mode !== 'cut' ? color?.id : undefined,
-        },
-        controller.signal,
-      );
+      const request = {
+        aspectRatio: photo.aspectRatio,
+        cutId: mode !== 'color' ? cut?.id : undefined,
+        colorId: mode !== 'cut' ? color?.id : undefined,
+      };
+      // Foto já enviada enquanto a cliente escolhia? Vai só o link (a IA recebe a mesma foto).
+      // Se o envio ainda não terminou, espera um pouco; se falhou, manda a foto no pedido, como sempre.
+      const pending = sentPhoto.current?.dataUrl === photo.dataUrl ? sentPhoto.current.upload : null;
+      const sent = pending ? await waitUpTo(pending, 20_000) : null;
+      if (controller.signal.aborted) return;
+      let image: string;
+      try {
+        ({ image } = await api.generate(
+          stillFresh(sent)
+            ? { ...request, imageUrl: sent.imageUrl, imageToken: sent.imageToken }
+            : { ...request, image: photo.dataUrl },
+          controller.signal,
+        ));
+      } catch (err) {
+        if (!(err instanceof ApiError && err.code === 'photo_expired')) throw err;
+        // Link vencido ou recusado: manda a foto no pedido (nada foi cobrado nem contado)
+        sentPhoto.current = null;
+        ({ image } = await api.generate({ ...request, image: photo.dataUrl }, controller.signal));
+      }
       if (controller.signal.aborted) return;
       abortRef.current = null;
       setAccount((a) => (a && 'used' in a ? { ...a, used: a.used + 1 } : a));

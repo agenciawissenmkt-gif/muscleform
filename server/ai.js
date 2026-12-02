@@ -32,6 +32,36 @@ export function aiReady() {
   return Boolean(process.env.FAL_KEY);
 }
 
+/** Tempo que a foto enviada antes fica no armazenamento do fal (depois se apaga sozinha). */
+export const PHOTO_TTL_S = 60 * 60;
+
+/**
+ * Envio antecipado da foto: pede ao fal um endereço para o navegador mandar a
+ * foto direto para lá enquanto a cliente escolhe o corte. Na hora de gerar, a
+ * IA recebe exatamente os mesmos bytes da foto, só que por um link (image_urls)
+ * em vez de dentro do pedido. Se algo falhar, o app manda a foto como sempre.
+ */
+export async function photoUploadSlot() {
+  if (!process.env.FAL_KEY) throw new AiError('A IA ainda não está conectada (falta FAL_KEY no servidor).', 503);
+  const base = (process.env.FAL_REST_URL || 'https://rest.fal.ai').replace(/\/$/, '');
+  const res = await fetch(`${base}/storage/upload/initiate?storage_type=fal-cdn-v3`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Key ${process.env.FAL_KEY}`,
+      'Content-Type': 'application/json',
+      'X-Fal-Object-Lifecycle': JSON.stringify({ expiration_duration_seconds: PHOTO_TTL_S }),
+    },
+    body: JSON.stringify({ content_type: 'image/jpeg', file_name: 'foto.jpg' }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || typeof body?.upload_url !== 'string' || typeof body?.file_url !== 'string') {
+    console.error(`[ai] envio antecipado indisponível (fal respondeu ${res.status})`);
+    throw new AiError('Envio antecipado indisponível agora.', 503);
+  }
+  return { uploadUrl: body.upload_url, fileUrl: body.file_url };
+}
+
 async function toDataUrl(url, signal) {
   if (url.startsWith('data:')) return url;
   const res = await fetch(url, { signal });

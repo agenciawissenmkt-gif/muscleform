@@ -71,3 +71,23 @@ export function currentSession(req) {
 }
 
 export const newDemoId = () => randomBytes(24).toString('base64url');
+
+// Foto enviada antes (enquanto a cliente escolhe o corte): o servidor assina o
+// link que o fal devolveu, junto com quem enviou e quando. Assim só esse link,
+// dessa pessoa e recente, é aceito na hora de gerar.
+const owner = (session) => (session.kind === 'demo' ? `demo:${session.demoId}` : `google:${session.email}`);
+
+export function signPhoto(session, fileUrl) {
+  const at = Date.now();
+  return `${at}.${sign(`${fileUrl}|${owner(session)}|${at}`)}`;
+}
+
+/** true se o link foi assinado por este servidor para esta pessoa há no máximo maxAgeMs. */
+export function verifyPhoto(session, fileUrl, token, maxAgeMs) {
+  if (typeof fileUrl !== 'string' || typeof token !== 'string' || !token.includes('.')) return false;
+  const [at, mac] = token.split('.');
+  const age = Date.now() - Number(at);
+  if (!Number.isFinite(age) || age < 0 || age > maxAgeMs) return false;
+  const expected = sign(`${fileUrl}|${owner(session)}|${at}`);
+  return mac.length === expected.length && timingSafeEqual(Buffer.from(mac), Buffer.from(expected));
+}

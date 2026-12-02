@@ -64,15 +64,16 @@ export default function Generating({ photo, mode, onCancel }: { photo: string; m
   const [progress, setProgress] = useState(4);
   const messages = MESSAGES[mode];
 
+  // As etapas avançam uma vez só (a IA leva em média ~30 s) e param em "Finalizando…"
   useEffect(() => {
-    const t = setInterval(() => setIndex((i) => (i + 1) % messages.length), 3200);
+    const t = setInterval(() => setIndex((i) => Math.min(i + 1, messages.length - 1)), 5000);
     return () => clearInterval(t);
   }, [messages.length]);
 
-  // Barra de progresso estimada: avança rápido no começo e desacelera,
-  // sem nunca chegar a 100% antes da imagem ficar pronta.
+  // Barra de progresso estimada no tempo real da IA (~30 s): metade em ~10 s,
+  // ~85% em ~28 s, e nunca chega a 100% antes da imagem ficar pronta.
   useEffect(() => {
-    const t = setInterval(() => setProgress((p) => p + (95 - p) * 0.045), 300);
+    const t = setInterval(() => setProgress((p) => p + (95 - p) * 0.0234), 300);
     return () => clearInterval(t);
   }, []);
 
@@ -118,7 +119,7 @@ export default function Generating({ photo, mode, onCancel }: { photo: string; m
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="mt-3 text-sm text-plum-100">Isso leva alguns segundos. Não feche esta tela.</p>
+          <p className="mt-3 text-sm text-plum-100">Leva em média 30 segundos. Não feche esta tela.</p>
 
           <Button variant="light" size="md" onClick={onCancel} className="mt-6 [@media(max-height:640px)]:mt-3">
             Cancelar

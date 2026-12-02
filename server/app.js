@@ -2,8 +2,8 @@
 // (server/index.js — EasyPanel/VPS) quanto pela Vercel (api/index.js).
 import './env.js';
 import express from 'express';
-import { AiError, aiReady, editImage, modelName } from './ai.js';
-import { clearSession, currentSession, newDemoId, setSession } from './auth.js';
+import { AiError, aiReady, editImage, modelName, PHOTO_TTL_S, photoUploadSlot } from './ai.js';
+import { clearSession, currentSession, newDemoId, setSession, signPhoto, verifyPhoto } from './auth.js';
 import { DbError, dbReady, ipHash, rpc, supabaseUrl, verifySupabaseToken } from './db.js';
 import { buildPrompt, colorPrompts, cutPrompts } from './prompts.js';
 import adminRoutes from './admin.js';
@@ -61,6 +61,7 @@ app.get('/api/config', (_req, res) => {
     googleLogin: dbReady(),
     demo: !panelOnly,
     aiReady: aiReady(),
+    preupload: preuploadOn(),
   });
 });
 
@@ -163,7 +164,9 @@ app.post('/api/auth/google', async (req, res) => {
 
 // O painel não gera imagens nem tem demonstração
 if (panelOnly) {
-  app.use(['/api/auth/demo', '/api/generate'], (_req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  app.use(['/api/auth/demo', '/api/generate', '/api/photo-upload'], (_req, res) =>
+    res.status(404).json({ error: 'Rota não encontrada.' }),
+  );
 }
 
 // "Veja a demonstração": entra sem conta e pode gerar poucas imagens
@@ -243,15 +246,68 @@ async function finish(id, status, error, ms) {
   }
 }
 
+// ---------- Envio antecipado da foto ----------
+// Assim que a foto é tirada, o app já manda ela para o armazenamento do fal
+// (enquanto a cliente escolhe o corte). Na hora de gerar, vai só o link: a IA
+// recebe os mesmos bytes, sem esperar o celular enviar a foto naquele momento.
+
+// Liga/desliga sem mexer no código: PHOTO_PREUPLOAD=1 na Vercel (desligado = tudo como antes)
+const preuploadOn = () => !panelOnly && aiReady() && process.env.PHOTO_PREUPLOAD === '1';
+
+// O link vale para gerar por até 45 min (o arquivo some do fal em 1 h)
+const PHOTO_MAX_AGE_MS = Math.min(45 * 60, PHOTO_TTL_S - 15 * 60) * 1000;
+// Endereço onde o fal guarda as fotos enviadas
+const FAL_MEDIA = /^https:\/\/([a-z0-9-]+\.)*fal\.media\//;
+// Limite simples contra abuso: pedidos de envio por pessoa a cada 10 min (na memória de cada servidor)
+const uploadSlots = new Map();
+
+app.post('/api/photo-upload', async (req, res) => {
+  if (!preuploadOn()) {
+    res.status(404).json({ error: 'Rota não encontrada.' });
+    return;
+  }
+  const session = currentSession(req);
+  if (!session) {
+    res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
+    return;
+  }
+  const who = session.kind === 'demo' ? `demo:${session.demoId}` : session.email;
+  const now = Date.now();
+  const recent = (uploadSlots.get(who) || []).filter((t) => now - t < 10 * 60_000);
+  if (recent.length >= 30) {
+    res.status(429).json({ error: 'Muitas fotos em pouco tempo. Espere alguns minutos.' });
+    return;
+  }
+  uploadSlots.set(who, [...recent, now]);
+  try {
+    const { uploadUrl, fileUrl } = await photoUploadSlot();
+    if (!FAL_MEDIA.test(fileUrl)) throw new AiError('Envio antecipado indisponível agora.', 503);
+    res.json({ uploadUrl, fileUrl, token: signPhoto(session, fileUrl) });
+  } catch (err) {
+    res.status(err instanceof AiError ? err.status : 503).json({ error: 'Envio antecipado indisponível agora.' });
+  }
+});
+
 app.post('/api/generate', async (req, res) => {
   const session = currentSession(req);
   if (!session) {
     res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
     return;
   }
-  const { image, aspectRatio, cutId, colorId } = req.body ?? {};
+  const { image: inlineImage, imageUrl, imageToken, aspectRatio, cutId, colorId } = req.body ?? {};
 
-  if (typeof image !== 'string' || !IMAGE_PREFIX.test(image)) {
+  // A foto vem dentro do pedido (como sempre) ou pelo link do envio antecipado
+  let image;
+  if (typeof imageUrl === 'string') {
+    if (!preuploadOn() || !FAL_MEDIA.test(imageUrl) || !verifyPhoto(session, imageUrl, imageToken, PHOTO_MAX_AGE_MS)) {
+      // O app então manda a foto dentro do pedido
+      res.status(409).json({ error: 'Envie a foto de novo.', code: 'photo_expired' });
+      return;
+    }
+    image = imageUrl;
+  } else if (typeof inlineImage === 'string' && IMAGE_PREFIX.test(inlineImage)) {
+    image = inlineImage;
+  } else {
     res.status(400).json({ error: 'Foto inválida. Tire ou escolha a foto de novo.' });
     return;
   }
@@ -305,7 +361,17 @@ app.post('/api/generate', async (req, res) => {
     // Cancelado no meio também conta: o pedido já chegou à IA e pode ser cobrado.
     const status = ok ? 'ok' : abort.signal.aborted ? 'canceled' : 'error';
     await finish(reservation.id, status, ok ? null : failure, ms);
-    console.log(JSON.stringify({ evt: 'generate', who: session.kind, cutId: cut || null, colorId: color || null, status, ms }));
+    console.log(
+      JSON.stringify({
+        evt: 'generate',
+        who: session.kind,
+        cutId: cut || null,
+        colorId: color || null,
+        photo: image === inlineImage ? 'inline' : 'link',
+        status,
+        ms,
+      }),
+    );
   }
 });
 

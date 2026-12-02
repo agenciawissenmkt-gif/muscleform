@@ -10,6 +10,8 @@ export interface AppConfig {
   googleLogin: boolean;
   demo: boolean;
   aiReady: boolean;
+  /** envio antecipado da foto ligado no servidor */
+  preupload?: boolean;
 }
 
 /** O que a pessoa conectada pode usar */
@@ -71,7 +73,18 @@ export const api = {
     request<Me>('/api/auth/google', { method: 'POST', body: JSON.stringify({ accessToken }) }),
   loginDemo: () => request<Me>('/api/auth/demo', { method: 'POST', body: '{}' }),
   logout: () => request<{ ok: true }>('/api/auth/logout', { method: 'POST', body: '{}' }),
-  generate: (body: { image: string; aspectRatio: string; cutId?: string; colorId?: string }, signal?: AbortSignal) =>
+  /** A foto vai dentro do pedido (image) ou pelo link do envio antecipado (imageUrl + imageToken). */
+  generate: (
+    body: {
+      image?: string;
+      imageUrl?: string;
+      imageToken?: string;
+      aspectRatio: string;
+      cutId?: string;
+      colorId?: string;
+    },
+    signal?: AbortSignal,
+  ) =>
     request<{ image: string }>('/api/generate', {
       method: 'POST',
       body: JSON.stringify(body),
