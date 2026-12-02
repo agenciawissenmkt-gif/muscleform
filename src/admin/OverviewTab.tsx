@@ -32,7 +32,7 @@ function Kpi({
   delay: number;
 }) {
   const tones = {
-    plum: { chip: 'from-plum-600 to-orchid-500', text: 'text-plum-950', spark: '#a855f7' },
+    plum: { chip: 'from-plum-600 to-orchid-500', text: 'text-plum-950', spark: '#c06cb8' },
     green: { chip: 'from-emerald-500 to-teal-500', text: 'text-emerald-700', spark: '#10b981' },
     rose: { chip: 'from-rose-500 to-pink-500', text: 'text-rose-600', spark: '#f43f5e' },
     amber: { chip: 'from-amber-400 to-orange-500', text: 'text-amber-700', spark: '#f59e0b' },
@@ -79,7 +79,7 @@ export function OverviewTab({ onOpenTenants, userName }: { onOpenTenants: () => 
   return (
     <div className="grid grid-cols-1 gap-6">
       {/* Destaque do mês */}
-      <section className="adm-hero adm-rise relative overflow-hidden rounded-[32px] p-6 text-white shadow-[0_30px_60px_-30px_rgb(46_16_101/0.8)] sm:p-8">
+      <section className="adm-hero adm-rise relative overflow-hidden rounded-[32px] p-6 text-white shadow-[0_30px_60px_-30px_rgb(21_24_88/0.8)] sm:p-8">
         <div className="adm-glow pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-orchid-400/40 blur-3xl" />
         <div className="relative">
           <div>
@@ -250,7 +250,7 @@ export function OverviewTab({ onOpenTenants, userName }: { onOpenTenants: () => 
             <p className="text-ink-soft">Ainda não há custo.</p>
           ) : (
             <Bars3D
-              shade={1}
+              shade={2}
               items={o.months.map((m) => ({
                 label: monthLabel(m.month),
                 value: Math.round(m.cost_usd * o.usd_brl * 100) / 100,

@@ -143,7 +143,7 @@ export default function AdminApp() {
               aria-current={active ? 'page' : undefined}
               className={`adm-rise group flex items-center gap-3 rounded-2xl px-3 py-3 text-left transition ${
                 active
-                  ? 'bg-white text-plum-900 shadow-[0_10px_30px_-10px_rgb(192_38_211/0.8)]'
+                  ? 'bg-white text-plum-900 shadow-[0_10px_30px_-10px_rgb(162_22_154/0.7)]'
                   : 'text-plum-100 hover:bg-white/10'
               }`}
               style={{ animationDelay: `${i * 50}ms` }}
@@ -203,7 +203,7 @@ export default function AdminApp() {
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[#f3eeff]">
+    <div className="min-h-[100dvh] bg-[#f6efe4]">
       {/* Barra lateral fixa (computador) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 lg:block">{sidebar}</aside>
 

@@ -63,7 +63,7 @@ export default function Start({
             { n: 3, t: 'Veja e salve', d: 'o resultado em segundos' },
           ].map((s) => (
             <li key={s.n} className="flex items-center gap-3 py-1">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-plum-100 text-lg font-extrabold text-plum-700">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold-100 text-lg font-extrabold text-plum-700">
                 {s.n}
               </span>
               <span>
@@ -77,7 +77,7 @@ export default function Start({
 
       <section className="relative z-10 order-2 flex flex-col gap-4 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
         {account?.kind === 'demo' && (
-          <p role="status" className="flex gap-2 rounded-2xl bg-plum-50 px-4 py-3 text-sm font-bold text-plum-800">
+          <p role="status" className="flex gap-2 rounded-2xl bg-gold-100 px-4 py-3 text-sm font-bold text-plum-800">
             <Icon name="sparkles" size={20} className="shrink-0" />
             {account.used >= account.limit
               ? `Você já usou as ${account.limit} imagens da demonstração deste mês. Para continuar, fale com a nossa equipe e tenha o Mega Beauty no seu salão.`
@@ -101,7 +101,7 @@ export default function Start({
           </p>
         )}
         {!aiReady && (
-          <p role="status" className="flex gap-2 rounded-2xl bg-plum-50 px-4 py-3 text-sm font-bold text-plum-800">
+          <p role="status" className="flex gap-2 rounded-2xl bg-gold-100 px-4 py-3 text-sm font-bold text-plum-800">
             <Icon name="sparkles" size={20} className="shrink-0" />
             Modo demonstração: explore os cortes e as cores à vontade. A criação das imagens será ativada em breve.
           </p>
@@ -135,7 +135,7 @@ export default function Start({
           )}
         </div>
 
-        <div className="rounded-3xl bg-plum-50 p-4 ring-1 ring-plum-100">
+        <div className="rounded-3xl bg-gold-50 p-4 ring-1 ring-gold-200">
           <p className="flex items-center gap-2 font-extrabold text-plum-800">
             <Flower size={20} /> Dicas para um resultado perfeito
           </p>

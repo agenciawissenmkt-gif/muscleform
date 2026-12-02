@@ -136,7 +136,7 @@ export default function Result({
         <div
           role="tablist"
           aria-label="Visualização"
-          className="mx-auto mt-4 grid max-w-md grid-cols-3 gap-1.5 rounded-2xl bg-plum-100/80 p-1.5"
+          className="mx-auto mt-4 grid max-w-md grid-cols-3 gap-1.5 rounded-2xl bg-gold-100 p-1.5"
         >
           {(
             [
@@ -174,7 +174,7 @@ export default function Result({
         <div className="flex flex-col gap-3 lg:mt-4">
           {cannotSave ? (
             <>
-              <p className="flex items-start gap-2 rounded-2xl bg-plum-50 px-4 py-3 font-bold text-plum-900 ring-1 ring-plum-200">
+              <p className="flex items-start gap-2 rounded-2xl bg-gold-50 px-4 py-3 font-bold text-plum-900 ring-1 ring-gold-200">
                 <Icon name="camera" size={22} className="mt-0.5 shrink-0 text-plum-600" />
                 Para guardar agora, tire um print da tela.
               </p>

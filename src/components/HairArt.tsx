@@ -244,7 +244,7 @@ export function HairArtDefs() {
         </linearGradient>
         <linearGradient id="hairart-front" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#7c3aed" />
-          <stop offset="1" stopColor="#4c1d95" />
+          <stop offset="1" stopColor="#5a1a7e" />
         </linearGradient>
       </defs>
     </svg>

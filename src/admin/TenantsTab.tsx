@@ -43,11 +43,11 @@ function MiniRing({ used, limit }: { used: number; limit: number }) {
   const p = Math.min(1, used / Math.max(1, limit));
   const r = 22;
   const c = 2 * Math.PI * r;
-  const color = p >= 1 ? '#e11d48' : p > 0.8 ? '#f59e0b' : '#7c3aed';
+  const color = p >= 1 ? '#e11d48' : p > 0.8 ? '#f59e0b' : '#99128a';
   return (
     <div className="relative size-16 shrink-0">
       <svg viewBox="0 0 56 56" className="size-16 -rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#ede9fe" strokeWidth="7" />
+        <circle cx="28" cy="28" r={r} fill="none" stroke="#f7eee0" strokeWidth="7" />
         <circle
           cx="28"
           cy="28"
@@ -579,7 +579,7 @@ function TenantDetail({
         aria-modal="true"
         aria-label={t?.name || 'Cliente'}
         onClick={(e) => e.stopPropagation()}
-        className="relative h-full w-full max-w-3xl overflow-y-auto bg-[#f3eeff] shadow-2xl"
+        className="relative h-full w-full max-w-3xl overflow-y-auto bg-[#f6efe4] shadow-2xl"
         style={{ animation: 'adm-rise .45s cubic-bezier(.2,.8,.2,1) both' }}
       >
         {!t ? (

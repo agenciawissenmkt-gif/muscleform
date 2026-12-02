@@ -289,7 +289,7 @@ export default function Choose({
           <div
             role="radiogroup"
             aria-label="O que mudar"
-            className="grid grid-cols-3 gap-2 rounded-3xl bg-plum-100/70 p-1.5"
+            className="grid grid-cols-3 gap-2 rounded-3xl bg-gold-100 p-1.5"
           >
             {MODES.map((m) => (
               <button
@@ -417,7 +417,7 @@ export default function Choose({
             {wrongTab && (
               <div
                 role="status"
-                className="mb-3 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-plum-50 px-4 py-3 ring-1 ring-plum-200"
+                className="mb-3 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-gold-50 px-4 py-3 ring-1 ring-gold-200"
               >
                 <span className="min-w-0 font-bold text-plum-900">
                   “{deferredQuery.trim()}” parece ser {activeTab === 'cut' ? 'uma cor' : 'um corte'}.
@@ -480,7 +480,7 @@ export default function Choose({
       {/* Barra fixa no celular (fora do <main> animado para ficar presa à tela) */}
       <div
         ref={barRef}
-        className={`safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-plum-100 bg-white/95 px-4 pt-3 shadow-[0_-12px_30px_-18px_rgb(76_29_149/0.5)] backdrop-blur-md lg:hidden ${typing ? 'hidden' : ''}`}
+        className={`safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-plum-100 bg-white/95 px-4 pt-3 shadow-[0_-12px_30px_-18px_rgb(90_26_126/0.45)] backdrop-blur-md lg:hidden ${typing ? 'hidden' : ''}`}
       >
         <div className="mx-auto max-w-xl">
           {error && <ErrorNote message={error} />}

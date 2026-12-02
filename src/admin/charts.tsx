@@ -35,9 +35,9 @@ export function CountUp({ value, format }: { value: number; format: (v: number) 
 
 /** Cores (gradiente roxo → orquídea) por posição */
 const SHADES = [
-  ['#7c3aed', '#a855f7', '#5b21b6'],
-  ['#c026d3', '#e879f9', '#86198f'],
-  ['#6d28d9', '#8b5cf6', '#4c1d95'],
+  ['#99128a', '#c06cb8', '#5a1a7e'],
+  ['#a51b9f', '#d26ac8', '#7a1681'],
+  ['#c49f77', '#e4c7a1', '#86694a'],
 ];
 
 export interface Bar3DItem {
@@ -101,13 +101,13 @@ export function Bars3D({
             <stop offset="1" stopColor="#f43f5e" />
           </linearGradient>
           <filter id={`sh${id}`} x="-20%" y="-20%" width="140%" height="160%">
-            <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2e1065" floodOpacity="0.25" />
+            <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#1c1d6f" floodOpacity="0.25" />
           </filter>
         </defs>
         {/* chão em perspectiva */}
         <path
           d={`M0 ${height - bottom} L${W - depth} ${height - bottom} L${W} ${height - bottom - depth} L${depth} ${height - bottom - depth} Z`}
-          fill="#ede9fe"
+          fill="#f7eee0"
         />
         {grid.map((g) => (
           <line
@@ -116,7 +116,7 @@ export function Bars3D({
             x2={W}
             y1={height - bottom - depth - plot * g}
             y2={height - bottom - depth - plot * g}
-            stroke="#e9e1fb"
+            stroke="#efe4d6"
             strokeDasharray="4 6"
           />
         ))}
@@ -158,13 +158,13 @@ export function Bars3D({
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight="800"
-                  fill="#4c1d95"
+                  fill="#2b1f6e"
                 >
                   {total}
                 </text>
               )}
               {i % labelEvery === 0 && (
-                <text x={x + bw / 2} y={height - 8} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#7c6a9a">
+                <text x={x + bw / 2} y={height - 8} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#6b6a8a">
                   {it.label}
                 </text>
               )}
@@ -205,9 +205,9 @@ export function Ring3D({
         >
           <defs>
             <linearGradient id={`r${id}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={danger ? '#fb7185' : '#a855f7'} />
-              <stop offset="0.55" stopColor={danger ? '#e11d48' : '#7c3aed'} />
-              <stop offset="1" stopColor={danger ? '#be123c' : '#c026d3'} />
+              <stop offset="0" stopColor={danger ? '#fb7185' : '#c06cb8'} />
+              <stop offset="0.55" stopColor={danger ? '#e11d48' : '#99128a'} />
+              <stop offset="1" stopColor={danger ? '#be123c' : '#a51b9f'} />
             </linearGradient>
             <filter id={`g${id}`} x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="6" />
@@ -221,12 +221,12 @@ export function Ring3D({
               cy={100 + dy}
               r={r}
               fill="none"
-              stroke="#3b0764"
+              stroke="#151858"
               strokeOpacity={0.09}
               strokeWidth="22"
             />
           ))}
-          <circle cx="100" cy="100" r={r} fill="none" stroke="#ede9fe" strokeWidth="22" />
+          <circle cx="100" cy="100" r={r} fill="none" stroke="#f7eee0" strokeWidth="22" />
           <circle
             cx="100"
             cy="100"
@@ -286,12 +286,12 @@ export function AreaChart({ values, labels, height = 180 }: { values: number[]; 
     <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full" preserveAspectRatio="none">
       <defs>
         <linearGradient id={`a${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a855f7" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
+          <stop offset="0" stopColor="#c06cb8" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#c06cb8" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`l${id}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#7c3aed" />
-          <stop offset="1" stopColor="#c026d3" />
+          <stop offset="0" stopColor="#99128a" />
+          <stop offset="1" stopColor="#a51b9f" />
         </linearGradient>
       </defs>
       <path d={area} fill={`url(#a${id})`} className="adm-rise" />
@@ -306,7 +306,7 @@ export function AreaChart({ values, labels, height = 180 }: { values: number[]; 
         style={{ ['--len' as string]: 2000 }}
       />
       {pts.map(([x, y], i) =>
-        values[i] > 0 ? <circle key={i} cx={x} cy={y} r="4" fill="#fff" stroke="#7c3aed" strokeWidth="2.5" /> : null,
+        values[i] > 0 ? <circle key={i} cx={x} cy={y} r="4" fill="#fff" stroke="#99128a" strokeWidth="2.5" /> : null,
       )}
       {labels &&
         labels.map((l, i) =>
@@ -318,7 +318,7 @@ export function AreaChart({ values, labels, height = 180 }: { values: number[]; 
               textAnchor="middle"
               fontSize="11"
               fontWeight="700"
-              fill="#7c6a9a"
+              fill="#6b6a8a"
             >
               {l}
             </text>
@@ -390,7 +390,7 @@ export function Podium({ items }: { items: { label: string; n: number; photo?: s
 }
 
 /** Mini linha (sparkline) para os cartões. */
-export function Sparkline({ values, color = '#a855f7' }: { values: number[]; color?: string }) {
+export function Sparkline({ values, color = '#c06cb8' }: { values: number[]; color?: string }) {
   const W = 120;
   const H = 36;
   const max = Math.max(1, ...values);

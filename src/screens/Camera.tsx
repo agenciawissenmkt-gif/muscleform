@@ -232,7 +232,7 @@ export default function Camera({ onClose, onPhoto }: { onClose: () => void; onPh
                       <ellipse cx="150" cy="185" rx="92" ry="122" fill="black" />
                     </mask>
                   </defs>
-                  <rect width="300" height="400" fill="rgb(26 9 51 / 0.45)" mask="url(#face-hole)" />
+                  <rect width="300" height="400" fill="rgb(21 24 88 / 0.45)" mask="url(#face-hole)" />
                   <ellipse
                     cx="150"
                     cy="185"

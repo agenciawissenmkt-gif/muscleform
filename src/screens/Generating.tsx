@@ -36,7 +36,7 @@ function BloomingFlower() {
   return (
     <svg
       viewBox="0 0 120 120"
-      className="size-28 drop-shadow-[0_10px_20px_rgb(26_9_51/0.45)] sm:size-32"
+      className="size-28 drop-shadow-[0_10px_20px_rgb(21_24_88/0.45)] sm:size-32"
       aria-hidden="true"
     >
       <g className="spin-slow" style={{ transformOrigin: '60px 60px' }}>
@@ -87,7 +87,7 @@ export default function Generating({ photo, mode, onCancel }: { photo: string; m
 
         <div className="screen-in relative my-auto flex w-full max-w-sm flex-col items-center py-6 text-center">
           <div className="relative w-[clamp(7rem,calc((100dvh-27rem)*0.75),16rem)]">
-            <div className="ratio-box overflow-hidden rounded-[32px] ring-4 ring-white/40 shadow-[0_30px_60px_-20px_rgb(26_9_51/0.7)]">
+            <div className="ratio-box overflow-hidden rounded-[32px] ring-4 ring-white/40 shadow-[0_30px_60px_-20px_rgb(21_24_88/0.7)]">
               <img src={photo} alt="" className="absolute inset-0 size-full object-cover blur-[1.5px] saturate-[.75]" />
               <div className="absolute inset-0 bg-plum-900/30" />
               <div className="shimmer absolute inset-0" />

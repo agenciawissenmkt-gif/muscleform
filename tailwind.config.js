@@ -2,28 +2,45 @@
 // (Safari 16.4+, Chrome 111+). O v3 funciona também em iPhones e Androids antigos.
 import plugin from 'tailwindcss/plugin';
 
-// Cores da marca — viram classes (bg-plum-800…) e variáveis CSS (--color-plum-800)
+// Cores da marca (tiradas da logo Mega Beauty) — viram classes (bg-plum-800…)
+// e variáveis CSS (--color-plum-800). Roxo e bege predominam; o azul da logo
+// fica nos textos e nos tons mais escuros.
 const colors = {
-  // Roxo intenso — a cor da marca
+  // Roxo da logo (#99128A); os tons mais escuros vão para o azul da logo (#1C1D6F)
   plum: {
-    50: '#f6f2ff',
-    100: '#ede9fe',
-    200: '#ddd6fe',
-    300: '#c4b5fd',
-    400: '#a78bfa',
-    500: '#7c3aed',
-    600: '#6d28d9',
-    700: '#5b21b6',
-    800: '#4c1d95',
-    900: '#2e1065',
-    950: '#1a0933',
+    50: '#fbf4fa',
+    100: '#f5e6f3',
+    200: '#eacbe6',
+    300: '#d9a3d3',
+    400: '#c06cb8',
+    500: '#a2169a',
+    600: '#99128a',
+    700: '#7a1681',
+    800: '#5a1a7e',
+    900: '#2b1f6e',
+    950: '#151858',
   },
-  // Orquídea e pétalas — detalhes florais
-  orchid: { 400: '#e879f9', 500: '#c026d3', 600: '#a21caf' },
-  blossom: { 200: '#fbcfe8', 300: '#f9a8d4' },
-  pollen: '#f6c86b',
-  ink: { DEFAULT: '#24123f', soft: '#5b4a78' },
-  paper: '#fcfaff',
+  // Magenta do "BEAUTY" — detalhes e fim dos degradês
+  orchid: { 400: '#d26ac8', 500: '#a51b9f', 600: '#8a1683' },
+  // Bege/dourado da logo (#DAB791)
+  gold: {
+    50: '#fcf8f2',
+    100: '#f7eee0',
+    200: '#efdcc0',
+    300: '#e4c7a1',
+    400: '#dab791',
+    500: '#c49f77',
+    600: '#a98b67',
+    700: '#86694a',
+    800: '#5e4932',
+  },
+  // Detalhes florais (pétalas e miolo) nos tons da marca
+  blossom: { 200: '#f1dfc6', 300: '#e6cba5' },
+  pollen: '#dab791',
+  // Texto: azul da logo
+  ink: { DEFAULT: '#151858', soft: '#55577e' },
+  // Fundo das telas: bege bem claro
+  paper: '#fcf8f2',
   // Vermelho das mensagens de erro, no mesmo tom do Tailwind 4
   red: { 50: '#fef2f2', 200: '#ffc9c9', 700: '#c10007' },
 };
@@ -34,8 +51,8 @@ const fonts = {
 };
 
 const shadows = {
-  soft: '0 10px 30px -12px rgb(76 29 149 / 0.35)',
-  lift: '0 18px 40px -16px rgb(76 29 149 / 0.55)',
+  soft: '0 10px 30px -12px rgb(90 26 126 / 0.3)',
+  lift: '0 18px 40px -16px rgb(90 26 126 / 0.5)',
 };
 
 function cssVars() {

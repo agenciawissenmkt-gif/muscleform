@@ -94,7 +94,7 @@ export default function Login({
               key={b.text}
               className="flex items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 shadow-soft ring-1 ring-plum-100"
             >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-plum-100 text-plum-700">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-gold-100 text-plum-700">
                 <Icon name={b.icon} size={22} />
               </span>
               <span className="font-bold text-plum-900">{b.text}</span>
