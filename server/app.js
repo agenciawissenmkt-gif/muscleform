@@ -55,6 +55,23 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, ai: aiReady(), db: dbReady(), model: modelName(), cuts: cutPrompts.size, colors: colorPrompts.size });
 });
 
+// Despertador diário (Vercel Cron, no vercel.json): uma consulta simples ao banco
+// mantém o projeto do Supabase ativo. No plano grátis ele é pausado depois de dias
+// com pouco uso, e aí o login e as imagens param para todo mundo.
+app.get('/api/keepalive', async (_req, res) => {
+  if (!dbReady()) {
+    res.json({ ok: false, db: false });
+    return;
+  }
+  try {
+    await rpc('bs_demo_status', { p_demo_id: 'keepalive', p_ip_hash: '' });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[keepalive] o banco não respondeu:', err.message);
+    res.status(503).json({ ok: false });
+  }
+});
+
 app.get('/api/config', (_req, res) => {
   res.json({
     supabaseUrl: supabaseUrl(),
