@@ -13,6 +13,7 @@ import Generating from './screens/Generating';
 import Login from './screens/Login';
 import Result from './screens/Result';
 import Start from './screens/Start';
+import Terms from './screens/Terms';
 
 type Screen = 'start' | 'camera' | 'choose' | 'generating' | 'result';
 
@@ -20,6 +21,8 @@ type Screen = 'start' | 'camera' | 'choose' | 'generating' | 'result';
 interface Generated {
   image: string;
   selection: Selection;
+  /** número da geração no servidor (para o botão "Denunciar imagem") */
+  id: number | null;
 }
 
 export default function App() {
@@ -27,6 +30,8 @@ export default function App() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
+  // Aceitou os Termos de Uso atuais? (tela "Li e aceito" na primeira entrada)
+  const [terms, setTerms] = useState(false);
   // Aviso na tela de entrada (conta não liberada, login cancelado…)
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>('start');
@@ -71,6 +76,7 @@ export default function App() {
   function applyMe(me: Me | null) {
     setUser(me?.user ?? null);
     setAccount(me?.account ?? null);
+    setTerms(Boolean(me?.terms));
     if (me?.notice) setLoginNotice(me.notice);
   }
 
@@ -128,8 +134,9 @@ export default function App() {
       const sent = pending ? await waitUpTo(pending, 20_000) : null;
       if (controller.signal.aborted) return;
       let image: string;
+      let id: number | null | undefined;
       try {
-        ({ image } = await api.generate(
+        ({ image, id } = await api.generate(
           stillFresh(sent)
             ? { ...request, imageUrl: sent.imageUrl, imageToken: sent.imageToken }
             : { ...request, image: photo.dataUrl },
@@ -139,12 +146,12 @@ export default function App() {
         if (!(err instanceof ApiError && err.code === 'photo_expired')) throw err;
         // Link vencido ou recusado: manda a foto no pedido (nada foi cobrado nem contado)
         sentPhoto.current = null;
-        ({ image } = await api.generate({ ...request, image: photo.dataUrl }, controller.signal));
+        ({ image, id } = await api.generate({ ...request, image: photo.dataUrl }, controller.signal));
       }
       if (controller.signal.aborted) return;
       abortRef.current = null;
       setAccount((a) => (a && 'used' in a ? { ...a, used: a.used + 1 } : a));
-      setResult({ image, selection: used });
+      setResult({ image, selection: used, id: id ?? null });
       go('result', { replace: true });
     } catch (err) {
       if (controller.signal.aborted || (err as DOMException)?.name === 'AbortError') return;
@@ -156,6 +163,13 @@ export default function App() {
         setScreen('choose');
         setError('Sua sessão expirou. Entre de novo e toque em "Veja sua beleza".');
         setUser(null);
+        return;
+      }
+      if (err instanceof ApiError && err.code === 'terms') {
+        // Termos novos (ou aceite não registrado): mostra o "Li e aceito" e volta para a escolha
+        window.history.replaceState({ screen: 'choose' }, '');
+        setScreen('choose');
+        setTerms(false);
         return;
       }
       if (err instanceof ApiError && err.status === 403) {
@@ -184,6 +198,7 @@ export default function App() {
     await api.logout().catch(() => undefined);
     setUser(null);
     setAccount(null);
+    setTerms(false);
     setLoginNotice(null);
     setPhoto(null);
     setResult(null);
@@ -218,6 +233,18 @@ export default function App() {
           window.scrollTo(0, 0);
         }}
         notice={loginNotice ?? (photo ? error : null)}
+      />
+    );
+  }
+
+  if (!terms) {
+    return (
+      <Terms
+        onAccepted={() => {
+          setTerms(true);
+          window.scrollTo(0, 0);
+        }}
+        onLogout={logout}
       />
     );
   }
@@ -269,6 +296,7 @@ export default function App() {
           photo={photo}
           image={result.image}
           selection={result.selection}
+          generationId={result.id}
           onTryAnother={() => window.history.back()}
           onNewPhoto={() => go('start')}
         />

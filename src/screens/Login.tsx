@@ -6,6 +6,7 @@ import { Button, Icon, Spinner } from '../components/ui';
 import { api, type AppConfig, type Me } from '../lib/api';
 import { startGoogleLogin } from '../lib/googleLogin';
 import { detectInApp } from '../lib/inapp';
+import { LEGAL_LINKS } from '../lib/terms';
 
 /** Botão "Entrar com Google" no padrão visual do Google. */
 export function GoogleButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
@@ -149,6 +150,22 @@ export default function Login({
         <p className="mt-10 flex items-center gap-2 text-xs text-ink-soft">
           <Flower size={16} /> Use fotos somente com autorização da cliente.
         </p>
+        <nav aria-label="Documentos" className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-bold">
+          <a href={LEGAL_LINKS.terms} target="_blank" rel="noopener" className="text-plum-700 underline underline-offset-2">
+            Termos de Uso
+          </a>
+          <a href={LEGAL_LINKS.privacy} target="_blank" rel="noopener" className="text-plum-700 underline underline-offset-2">
+            Política de Privacidade
+          </a>
+          <a
+            href={LEGAL_LINKS.deleteAccount}
+            target="_blank"
+            rel="noopener"
+            className="text-plum-700 underline underline-offset-2"
+          >
+            Excluir conta
+          </a>
+        </nav>
       </div>
     </main>
   );

@@ -25,7 +25,11 @@ export interface Me {
   account?: Account;
   /** aviso para mostrar na tela de entrada (ex.: conta não liberada) */
   notice?: string;
+  /** já aceitou os Termos de Uso atuais ("li e aceito" da primeira entrada) */
+  terms?: boolean;
 }
+
+export type ReportReason = 'ofensiva' | 'rosto' | 'defeito' | 'outro';
 
 export type Mode = 'cut' | 'color' | 'both';
 
@@ -73,6 +77,10 @@ export const api = {
     request<Me>('/api/auth/google', { method: 'POST', body: JSON.stringify({ accessToken }) }),
   loginDemo: () => request<Me>('/api/auth/demo', { method: 'POST', body: '{}' }),
   logout: () => request<{ ok: true }>('/api/auth/logout', { method: 'POST', body: '{}' }),
+  acceptTerms: (version: string) => postJson<{ ok: true }>('/api/terms/accept', { version }),
+  /** "Denunciar imagem": só o motivo e o corte/cor vão para a equipe (a imagem não é enviada). */
+  report: (body: { generationId?: number | null; cutId?: string; colorId?: string; reason: ReportReason; comment?: string }) =>
+    postJson<{ ok: true }>('/api/report', body),
   /** A foto vai dentro do pedido (image) ou pelo link do envio antecipado (imageUrl + imageToken). */
   generate: (
     body: {
@@ -85,7 +93,7 @@ export const api = {
     },
     signal?: AbortSignal,
   ) =>
-    request<{ image: string }>('/api/generate', {
+    request<{ image: string; id?: number | null }>('/api/generate', {
       method: 'POST',
       body: JSON.stringify(body),
       // Navegador antigo usa um "AbortController" simplificado (lib/compat.ts): não vai para o fetch

@@ -3,6 +3,7 @@ import type { Account, User } from '../lib/api';
 import Logo from './Logo';
 import { Icon, IconButton } from './ui';
 import { PANEL_URL } from '../lib/role';
+import { LEGAL_LINKS } from '../lib/terms';
 
 /** Quantas imagens já foram usadas do plano / da demonstração. */
 export function UsageBadge({ account }: { account: Account | null }) {
@@ -109,6 +110,25 @@ export default function Header({
                   <Icon name="sparkles" size={22} /> Painel empresarial
                 </a>
               )}
+              <div className="my-1 border-t border-plum-100 pt-1">
+                {(
+                  [
+                    [LEGAL_LINKS.terms, 'doc', 'Termos de Uso'],
+                    [LEGAL_LINKS.privacy, 'shield', 'Política de Privacidade'],
+                    [LEGAL_LINKS.deleteAccount, 'trash', 'Excluir conta e dados'],
+                  ] as const
+                ).map(([href, icon, text]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-plum-700 hover:bg-plum-50"
+                  >
+                    <Icon name={icon} size={20} /> {text}
+                  </a>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => {

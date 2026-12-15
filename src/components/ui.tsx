@@ -27,7 +27,11 @@ type IconName =
   | 'menu'
   | 'cog'
   | 'list'
-  | 'money';
+  | 'money'
+  | 'flag'
+  | 'doc'
+  | 'shield'
+  | 'trash';
 
 const PATHS: Record<IconName, ReactNode> = {
   camera: (
@@ -171,6 +175,30 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M14 4h6v6M20 4l-9 9" />
       <path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 4.5c2.5-1.5 5-1.5 7.5 0s5 1.5 6.5.5v8.5c-1.5 1-4 1-6.5-.5s-5-1.5-7.5 0" />
+    </>
+  ),
+  doc: (
+    <>
+      <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z" />
+      <path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z" />
+      <path d="m9 12 2.2 2.2L15.5 10" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4.5 7h15M10 7V5h4v2M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12" />
+      <path d="M10 11v6M14 11v6" />
     </>
   ),
 };

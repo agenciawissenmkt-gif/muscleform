@@ -9,16 +9,18 @@ import { api, type AppConfig, type User } from '../lib/api';
 import { startGoogleLogin, takeGoogleResult } from '../lib/googleLogin';
 import { APP_URL, PANEL_PATH } from '../lib/role';
 import { AuditTab, ErrorsTab, RankingsTab, SettingsTab } from './tabs';
+import { InboxTab } from './InboxTab';
 import { OverviewTab } from './OverviewTab';
 import { TenantsTab } from './TenantsTab';
 
-type Tab = 'overview' | 'tenants' | 'rankings' | 'errors' | 'audit' | 'settings';
+type Tab = 'overview' | 'tenants' | 'rankings' | 'errors' | 'inbox' | 'audit' | 'settings';
 
 const TABS: { id: Tab; label: string; hint: string; icon: Parameters<typeof Icon>[0]['name'] }[] = [
   { id: 'overview', label: 'Dashboard', hint: 'Faturamento e uso', icon: 'chart' },
   { id: 'tenants', label: 'Clientes', hint: 'Salões e planos', icon: 'users' },
   { id: 'rankings', label: 'Rankings', hint: 'Grand Prix dos cortes', icon: 'trophy' },
   { id: 'errors', label: 'Falhas', hint: 'Erros na geração', icon: 'alert' },
+  { id: 'inbox', label: 'Denúncias', hint: 'Denúncias e pedidos', icon: 'flag' },
   { id: 'audit', label: 'Registro', hint: 'Ações e logins', icon: 'list' },
   { id: 'settings', label: 'Ajustes', hint: 'Custos e demonstração', icon: 'cog' },
 ];
@@ -237,6 +239,7 @@ export default function AdminApp() {
           {tab === 'tenants' && <TenantsTab />}
           {tab === 'rankings' && <RankingsTab />}
           {tab === 'errors' && <ErrorsTab />}
+          {tab === 'inbox' && <InboxTab />}
           {tab === 'audit' && <AuditTab />}
           {tab === 'settings' && <SettingsTab />}
         </div>

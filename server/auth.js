@@ -34,9 +34,11 @@ function decodeSession(token) {
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!data.exp || data.exp < Date.now() / 1000) return null;
-    if (data.kind === 'demo' && typeof data.demoId === 'string') return { kind: 'demo', demoId: data.demoId };
+    // terms: versão dos Termos de Uso já aceita (o banco guarda a prova; o cookie evita consultar a cada pedido)
+    const terms = typeof data.terms === 'string' ? data.terms : undefined;
+    if (data.kind === 'demo' && typeof data.demoId === 'string') return { kind: 'demo', demoId: data.demoId, terms };
     if (data.kind === 'google' && typeof data.email === 'string') {
-      return { kind: 'google', email: data.email, name: data.name, picture: data.picture };
+      return { kind: 'google', email: data.email, name: data.name, picture: data.picture, terms };
     }
     return null;
   } catch {

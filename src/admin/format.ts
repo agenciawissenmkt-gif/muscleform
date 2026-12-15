@@ -101,6 +101,10 @@ export const ACTION_LABEL: Record<string, string> = {
   tenant_deleted: 'Apagou cliente',
   tenant_paid: 'Registrou pagamento',
   settings_update: 'Mudou ajustes',
+  report_resolve: 'Resolveu denúncia',
+  report_reopen: 'Reabriu denúncia',
+  request_resolve: 'Resolveu pedido',
+  request_reopen: 'Reabriu pedido',
 };
 
 export const LOGIN_LABEL: Record<string, string> = {

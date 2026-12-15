@@ -22,7 +22,8 @@ const setSecurityHeaders = (res) => {
 if (existsSync(DIST)) {
   app.use(
     express.static(DIST, {
-      index: false,
+      // Páginas do site em pastas (/termos/, /privacidade/, /para-saloes/…), como na Vercel
+      index: 'index.html',
       setHeaders(res, path) {
         setSecurityHeaders(res);
         if (path.includes('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

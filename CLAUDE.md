@@ -58,3 +58,13 @@ jargão.
     `crons` do `vercel.json`) evita isso. Não remova.
 - **Envio antecipado da foto:** ligado pela variável `PHOTO_PREUPLOAD=1`. Se falhar, o app volta sozinho a mandar
   a foto junto com o pedido (`src/lib/preupload.ts`).
+- **Termos e privacidade (Play Store):**
+  - O "Li e aceito" aparece **uma vez** na primeira entrada (`src/screens/Terms.tsx`) e já inclui a autorização de
+    uso da imagem. O dono não quer confirmação a cada foto: não adicione.
+  - Sem aceite, o servidor recusa gerar e enviar foto (código `terms`). O aceite fica em `app.consents`.
+  - Mudou os Termos ou a Política de forma importante? Troque a versão em `server/app.js` (`TERMS_VERSION`),
+    `src/lib/terms.ts` e no texto das páginas: todos aceitam de novo.
+  - Páginas: `public/termos`, `public/privacidade`, `public/excluir-conta`, `public/contato` (formulário em
+    `public/legal/form.js`). Empresa: Zyla Promoções e Vendas, CNPJ 43.777.681/0001-01.
+  - "Denunciar imagem" na tela de resultado é exigência da Google Play para apps de IA: não remova. Denúncias e
+    pedidos do site aparecem no painel, aba Denúncias.

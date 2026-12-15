@@ -136,6 +136,28 @@ router.get(
   }),
 );
 
+// Denúncias de imagem (app) e pedidos do site (excluir conta, privacidade, contato)
+router.get(
+  '/inbox',
+  wrap(async (req, res) => {
+    res.json(await rpc('bs_admin_inbox', { p_actor: req.actor }));
+  }),
+);
+
+router.post(
+  '/inbox/:kind/:id',
+  wrap(async (req, res) => {
+    const kind = req.params.kind;
+    const id = Number(req.params.id);
+    if (!['report', 'request'].includes(kind) || !Number.isSafeInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Item inválido.' });
+      return;
+    }
+    await rpc('bs_admin_inbox_resolve', { p_actor: req.actor, p_kind: kind, p_id: id, p_done: req.body?.done !== false });
+    res.json({ ok: true });
+  }),
+);
+
 router.post(
   '/settings',
   wrap(async (req, res) => {

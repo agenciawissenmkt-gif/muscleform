@@ -100,13 +100,37 @@ async function demoStatus(req, demoId) {
   return rpc('bs_demo_status', { p_demo_id: demoId, p_ip_hash: ipHash(req) });
 }
 
+// ---------- Termos de Uso ("li e aceito" da primeira entrada) ----------
+// Ao mudar o texto dos Termos ou da Política de Privacidade de forma importante,
+// troque a versão: todo mundo vê a tela de aceite de novo.
+const TERMS_VERSION = '2026-12-15';
+
+/** Já aceitou a versão atual? O cookie responde rápido; sem ele, o banco confere. */
+async function termsAccepted(session) {
+  if (session.terms === TERMS_VERSION) return true;
+  if (!dbReady()) return false;
+  return Boolean(
+    await rpc('bs_terms_status', {
+      p_email: session.kind === 'google' ? session.email : null,
+      p_demo_id: session.kind === 'demo' ? session.demoId : null,
+      p_version: TERMS_VERSION,
+    }),
+  );
+}
+
+/** Responde com a conta e, se o banco já tem o aceite, guarda isso no cookie. */
+function sendMe(req, res, session, me) {
+  if (me.terms && session.terms !== TERMS_VERSION) setSession(req, res, { ...session, terms: TERMS_VERSION });
+  res.json(me);
+}
+
 /** Quem está usando o app agora e o que pode fazer. */
 async function accountOf(req, session) {
   if (session.kind === 'demo') {
-    const s = await demoStatus(req, session.demoId);
-    return { user: { name: 'Demonstração', email: '' }, account: { kind: 'demo', limit: s.limit, used: s.used } };
+    const [s, terms] = await Promise.all([demoStatus(req, session.demoId), termsAccepted(session)]);
+    return { user: { name: 'Demonstração', email: '' }, account: { kind: 'demo', limit: s.limit, used: s.used }, terms };
   }
-  const who = await rpc('bs_whoami', { p_email: session.email });
+  const [who, terms] = await Promise.all([rpc('bs_whoami', { p_email: session.email }), termsAccepted(session)]);
   const user = { email: session.email, name: session.name, picture: session.picture };
   if (who.tenant) {
     return {
@@ -119,9 +143,10 @@ async function accountOf(req, session) {
         used: who.tenant.used_month,
         isAdmin: who.is_admin,
       },
+      terms,
     };
   }
-  if (who.is_admin) return { user, account: { kind: 'admin', isAdmin: true } };
+  if (who.is_admin) return { user, account: { kind: 'admin', isAdmin: true }, terms };
   return null;
 }
 
@@ -138,7 +163,7 @@ app.get('/api/auth/me', async (req, res) => {
       res.json({ user: null, notice: MESSAGES.not_allowed(session.email) });
       return;
     }
-    res.json(me);
+    sendMe(req, res, session, me);
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message || 'Erro ao carregar sua conta.' });
   }
@@ -171,9 +196,10 @@ app.post('/api/auth/google', async (req, res) => {
       res.status(403).json({ error: MESSAGES[who.tenant.status] || MESSAGES.blocked });
       return;
     }
-    setSession(req, res, { kind: 'google', ...google });
+    const session = { kind: 'google', ...google };
+    setSession(req, res, session);
     console.log(`[auth] login ${google.email}${who.is_admin ? ' (admin)' : ''}`);
-    res.json(await accountOf(req, { kind: 'google', ...google }));
+    sendMe(req, res, session, await accountOf(req, session));
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message || 'Falha no login.' });
   }
@@ -192,11 +218,54 @@ app.post('/api/auth/demo', async (req, res) => {
   const session = current?.kind === 'demo' ? current : { kind: 'demo', demoId: newDemoId() };
   setSession(req, res, session);
   try {
-    res.json(await accountOf(req, session));
+    sendMe(req, res, session, await accountOf(req, session));
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message || 'Erro ao abrir a demonstração.' });
   }
 });
+
+// "Li e aceito" (Termos de Uso, Política de Privacidade e autorização de uso da imagem)
+app.post('/api/terms/accept', async (req, res) => {
+  const session = currentSession(req);
+  if (!session) {
+    res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
+    return;
+  }
+  if (req.body?.version !== TERMS_VERSION) {
+    // O app aberto mostra um texto antigo: recarregar mostra o atual
+    res.status(409).json({ error: 'Os termos foram atualizados. Recarregue a página e leia de novo.', code: 'terms_changed' });
+    return;
+  }
+  try {
+    if (dbReady()) {
+      await rpc('bs_terms_accept', {
+        p_email: session.kind === 'google' ? session.email : null,
+        p_demo_id: session.kind === 'demo' ? session.demoId : null,
+        p_version: TERMS_VERSION,
+        p_ip_hash: ipHash(req),
+      });
+    }
+    setSession(req, res, { ...session, terms: TERMS_VERSION });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || 'Não foi possível registrar o aceite. Tente de novo.' });
+  }
+});
+
+/** Sem o aceite, nenhuma foto sai do aparelho. Devolve true se pode seguir. */
+async function requireTerms(req, res, session) {
+  try {
+    if (session.terms === TERMS_VERSION) return true;
+    if (await termsAccepted(session)) {
+      setSession(req, res, { ...session, terms: TERMS_VERSION });
+      return true;
+    }
+    res.status(428).json({ error: 'Para continuar, leia e aceite os Termos de Uso.', code: 'terms' });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || 'Erro ao conferir o aceite dos termos.' });
+  }
+  return false;
+}
 
 app.post('/api/auth/logout', (req, res) => {
   clearSession(req, res);
@@ -288,6 +357,7 @@ app.post('/api/photo-upload', async (req, res) => {
     res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
     return;
   }
+  if (!(await requireTerms(req, res, session))) return;
   const who = session.kind === 'demo' ? `demo:${session.demoId}` : session.email;
   const now = Date.now();
   const recent = (uploadSlots.get(who) || []).filter((t) => now - t < 10 * 60_000);
@@ -311,6 +381,7 @@ app.post('/api/generate', async (req, res) => {
     res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
     return;
   }
+  if (!(await requireTerms(req, res, session))) return;
   const { image: inlineImage, imageUrl, imageToken, aspectRatio, cutId, colorId } = req.body ?? {};
 
   // A foto vem dentro do pedido (como sempre) ou pelo link do envio antecipado
@@ -366,7 +437,8 @@ app.post('/api/generate', async (req, res) => {
   try {
     const result = await editImage({ prompt, image, aspectRatio, signal: abort.signal });
     ok = true;
-    res.json({ image: result });
+    // id: para o botão "Denunciar imagem" apontar esta geração (a imagem em si não é guardada)
+    res.json({ image: result, id: reservation.id ?? null });
   } catch (err) {
     failure = err instanceof AiError ? err.message : `Erro interno: ${err?.message || err}`;
     if (abort.signal.aborted) return;
@@ -389,6 +461,91 @@ app.post('/api/generate', async (req, res) => {
         ms,
       }),
     );
+  }
+});
+
+// ---------- Denúncias e pedidos ----------
+
+// "Denunciar imagem" na tela de resultado (exigência da Google Play para apps de IA).
+// A imagem não é enviada nem guardada: só o motivo e qual corte/cor foi usado.
+const REPORT_REASONS = new Set(['ofensiva', 'rosto', 'defeito', 'outro']);
+const shortText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+app.post('/api/report', async (req, res) => {
+  const session = currentSession(req);
+  if (!session) {
+    res.status(401).json({ error: 'Sua sessão expirou. Entre de novo.' });
+    return;
+  }
+  const { generationId, cutId, colorId, reason, comment } = req.body ?? {};
+  if (!REPORT_REASONS.has(reason)) {
+    res.status(400).json({ error: 'Escolha o motivo da denúncia.' });
+    return;
+  }
+  if (!dbReady()) {
+    res.json({ ok: true });
+    return;
+  }
+  try {
+    const r = await rpc('bs_report_add', {
+      p_email: session.kind === 'google' ? session.email : null,
+      p_demo_id: session.kind === 'demo' ? session.demoId : null,
+      p_generation_id: Number.isSafeInteger(generationId) && generationId > 0 ? generationId : null,
+      p_cut: shortText(cutId, 80),
+      p_color: shortText(colorId, 80),
+      p_reason: reason,
+      p_comment: shortText(comment, 500),
+    });
+    if (!r.ok) {
+      res.status(429).json({ error: 'Muitas denúncias hoje. Tente de novo amanhã.' });
+      return;
+    }
+    console.log(JSON.stringify({ evt: 'report', who: session.kind, reason, cutId: cutId || null, colorId: colorId || null }));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || 'Não foi possível enviar a denúncia. Tente de novo.' });
+  }
+});
+
+// Pedidos pelas páginas do site: excluir conta e dados, privacidade, contato
+const REQUEST_KINDS = new Set(['delete_account', 'privacy', 'contact']);
+
+app.post('/api/request', async (req, res) => {
+  const { kind, name, email, message, website } = req.body ?? {};
+  // Campo escondido: só robô preenche
+  if (website) {
+    res.json({ ok: true });
+    return;
+  }
+  if (!REQUEST_KINDS.has(kind)) {
+    res.status(400).json({ error: 'Escolha o tipo de pedido.' });
+    return;
+  }
+  const mail = shortText(email, 200);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+    res.status(400).json({ error: 'Informe um e-mail válido.' });
+    return;
+  }
+  if (!dbReady()) {
+    res.status(503).json({ error: 'Pedido indisponível agora. Tente mais tarde.' });
+    return;
+  }
+  try {
+    const r = await rpc('bs_request_add', {
+      p_kind: kind,
+      p_name: shortText(name, 120),
+      p_email: mail,
+      p_message: shortText(message, 2000),
+      p_ip_hash: ipHash(req),
+    });
+    if (!r.ok) {
+      res.status(429).json({ error: 'Muitos pedidos enviados desta internet hoje. Tente de novo amanhã.' });
+      return;
+    }
+    console.log(JSON.stringify({ evt: 'request', kind }));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || 'Não foi possível enviar o pedido. Tente de novo.' });
   }
 });
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import BeforeAfter from '../components/BeforeAfter';
 import { Flower } from '../components/Flowers';
 import InAppNotice from '../components/InAppNotice';
+import ReportSheet from '../components/ReportSheet';
 import { Button, Icon } from '../components/ui';
 import {
   canShareFiles,
@@ -23,18 +24,21 @@ export default function Result({
   photo,
   image,
   selection,
+  generationId,
   onTryAnother,
   onNewPhoto,
 }: {
   photo: Photo;
   image: string;
   selection: Selection;
+  generationId: number | null;
   onTryAnother: () => void;
   onNewPhoto: () => void;
 }) {
   const [view, setView] = useState<View>('after');
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   const label = [selection.mode !== 'color' && selection.cut?.name, selection.mode !== 'cut' && selection.color?.name]
     .filter(Boolean)
@@ -228,7 +232,23 @@ export default function Result({
           Imagem criada por inteligência artificial: é uma simulação do resultado. O resultado real no salão pode
           variar.
         </p>
+        <button
+          type="button"
+          onClick={() => setReporting(true)}
+          className="mt-2 flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-bold text-plum-700 underline-offset-2 hover:underline"
+        >
+          <Icon name="flag" size={18} /> Denunciar imagem
+        </button>
       </aside>
+
+      {reporting && (
+        <ReportSheet
+          generationId={generationId}
+          cutId={selection.mode !== 'color' ? selection.cut?.id : undefined}
+          colorId={selection.mode !== 'cut' ? selection.color?.id : undefined}
+          onClose={() => setReporting(false)}
+        />
+      )}
     </main>
   );
 }
