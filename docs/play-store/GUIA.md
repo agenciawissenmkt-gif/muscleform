@@ -17,11 +17,11 @@ Play Console e o que responder em cada pergunta. É só copiar.
 | Pacote Android (`.aab`), alvo Android 16 (exigência atual) | Enviado a você no chat (`mega-beauty-1.0.0.aab`) |
 | Ícone 512×512, imagem de destaque e 6 telas | `docs/play-store/imagens/` |
 
-## Antes de começar: falta só um e-mail
+## E-mail de contato
 
-A Google exige um **e-mail de contato público** na ficha do app. Hoje o domínio megabeauty.com.br não tem
-e-mail. Sugestão: criar `contato@megabeauty.com.br` na Hostinger (onde está o domínio). Me mande o e-mail
-escolhido que eu coloco nas páginas de Termos, Privacidade e Contato.
+O e-mail público do app é **agenciawissenmkt@gmail.com**. Ele já está nas páginas de Termos, Privacidade,
+Excluir conta e Contato. Use o mesmo na ficha da Play Store. Pedidos sobre dados (LGPD) podem chegar por
+ele: a resposta tem que sair em até 15 dias.
 
 ## Passo 1: conta de desenvolvedor
 
@@ -56,7 +56,7 @@ Na Play Console: **Criar app**.
 | Gráfico de recursos | `imagens/destaque-1024x500.jpg` |
 | Capturas de tela do telefone | As 6 imagens `imagens/tela-1…6.jpg`, nessa ordem |
 | Categoria | **Beleza** |
-| E-mail | o e-mail de contato (ver acima) |
+| E-mail | `agenciawissenmkt@gmail.com` |
 | Site | `https://megabeauty.com.br` |
 
 As telas são do app de verdade. O resultado que aparece nelas é uma imagem real gerada pela IA do app a
@@ -101,6 +101,7 @@ Tipos de dados (marque só estes):
 
 | Tipo de dado | Coletado | Compartilhado | Processamento temporário? | Obrigatório? | Finalidade |
 | --- | --- | --- | --- | --- | --- |
+| Informações pessoais → **Nome** (vem da conta Google) | Sim | Não | Não | Opcional (só quem entra com Google; a demonstração não pede) | Funcionalidade do app; Gerenciamento da conta |
 | Informações pessoais → **Endereço de e-mail** | Sim | Não | Não | Opcional (só quem entra com Google; a demonstração não pede) | Funcionalidade do app; Gerenciamento da conta |
 | Fotos e vídeos → **Fotos** | Sim | Não | Não | Obrigatório | Funcionalidade do app |
 | Atividade no app → **Interações com o app** (cortes e cores escolhidos, quantas imagens) | Sim | Não | Não | Obrigatório | Funcionalidade do app; Análise |

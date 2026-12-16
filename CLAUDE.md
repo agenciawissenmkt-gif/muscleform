@@ -66,5 +66,6 @@ jargão.
     `src/lib/terms.ts` e no texto das páginas: todos aceitam de novo.
   - Páginas: `public/termos`, `public/privacidade`, `public/excluir-conta`, `public/contato` (formulário em
     `public/legal/form.js`). Empresa: Zyla Promoções e Vendas, CNPJ 43.777.681/0001-01.
+    E-mail público de contato (páginas e Play Store): agenciawissenmkt@gmail.com.
   - "Denunciar imagem" na tela de resultado é exigência da Google Play para apps de IA: não remova. Denúncias e
     pedidos do site aparecem no painel, aba Denúncias.
