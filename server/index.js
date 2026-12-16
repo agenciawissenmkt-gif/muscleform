@@ -20,6 +20,16 @@ const setSecurityHeaders = (res) => {
 
 // Em produção, o mesmo servidor entrega o aplicativo (pasta dist/).
 if (existsSync(DIST)) {
+  // /.well-known/assetlinks.json liga o app Android ao site (o express ignora pastas com ponto por padrão)
+  app.use(
+    '/.well-known',
+    express.static(`${DIST}.well-known`, {
+      setHeaders(res) {
+        setSecurityHeaders(res);
+        res.setHeader('Cache-Control', 'no-cache');
+      },
+    }),
+  );
   app.use(
     express.static(DIST, {
       // Páginas do site em pastas (/termos/, /privacidade/, /para-saloes/…), como na Vercel

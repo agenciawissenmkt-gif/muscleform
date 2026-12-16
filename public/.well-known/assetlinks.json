@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.megabeauty.app",
+      "sha256_cert_fingerprints": [
+        "CD:AE:B2:26:8C:08:EE:8D:C9:D9:6E:FD:DE:86:59:A0:90:B9:8C:78:63:B0:F9:AD:7A:89:98:0C:85:BE:70:34"
+      ]
+    }
+  }
+]

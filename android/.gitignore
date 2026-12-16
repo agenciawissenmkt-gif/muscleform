@@ -1,0 +1,11 @@
+# Arquivos locais e gerados — não vão para o GitHub
+local.properties
+build/
+app/build/
+.gradle/
+*.keystore
+*.jks
+*.pass
+*.aab
+*.apk
+*.idsig
